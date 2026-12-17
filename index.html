@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miarka — szklanki i łyżki na gramy</title>
+  <meta name="description" content="Przelicznik kuchenny: szklanki, łyżki i uncje na gramy oraz skalowanie przepisu. Działa offline. Przepisy zostają w przeglądarce.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f5ef">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121612">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23215c3e'/%3E%3Cpath d='M10 8h12v2.2c0 4.2-2.2 7.2-4.4 8.6V24h2.2v2H12.2v-2H14.6v-5.2C12.2 17.4 10 14.4 10 10.2V8z' fill='%23f4fff7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Kuchnia</p>
+      <h1>Miarka</h1>
+      <p class="lede">Szklanki, łyżki i uncje na gramy. Przepis na inną liczbę porcji — bez wagi pod ręką i bez internetu.</p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Widoki">
+      <button type="button" role="tab" id="tab-conv" aria-controls="panel-conv" aria-selected="true" tabindex="0">Przelicz</button>
+      <button type="button" role="tab" id="tab-recipe" aria-controls="panel-recipe" aria-selected="false" tabindex="-1">Przepis</button>
+      <button type="button" role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false" tabindex="-1">Tabela</button>
+    </div>
+
+    <section id="panel-conv" role="tabpanel" aria-labelledby="tab-conv">
+      <form id="conv-form" class="card">
+        <div class="field">
+          <label for="conv-filter">Szukaj składnika</label>
+          <input id="conv-filter" type="search" placeholder="np. mąka, miód, jajko" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="field">
+          <label for="conv-ing">Składnik</label>
+          <select id="conv-ing"></select>
+        </div>
+        <div class="split">
+          <div class="field">
+            <label for="conv-qty">Ilość</label>
+            <input id="conv-qty" type="text" inputmode="decimal" value="1" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="conv-unit">Jednostka</label>
+            <select id="conv-unit"></select>
+          </div>
+        </div>
+        <p id="conv-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div class="card result" aria-live="polite">
+        <p class="hero"><span id="out-g">—</span> <span class="hero-unit">g</span></p>
+        <p id="out-caption" class="muted"></p>
+        <ul id="out-eq" class="eq"></ul>
+      </div>
+    </section>
+
+    <section id="panel-recipe" role="tabpanel" aria-labelledby="tab-recipe" hidden>
+      <form id="recipe-form" class="card">
+        <div class="field">
+          <label for="recipe-name">Nazwa przepisu</label>
+          <input id="recipe-name" type="text" maxlength="80" autocomplete="off" placeholder="np. naleśniki">
+        </div>
+        <div class="split">
+          <div class="field">
+            <label for="recipe-base">Porcje w przepisie</label>
+            <input id="recipe-base" type="text" inputmode="decimal" value="4" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="recipe-target">Chcę porcji</label>
+            <input id="recipe-target" type="text" inputmode="decimal" value="6" autocomplete="off">
+          </div>
+        </div>
+        <p id="recipe-factor" class="factor">× 1,5</p>
+        <div id="recipe-lines" class="lines"></div>
+        <div class="actions">
+          <button type="button" id="add-line">Dodaj składnik</button>
+          <button type="button" id="example-recipe" class="ghost">Przykład</button>
+        </div>
+        <p id="recipe-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div class="card result" aria-live="polite">
+        <h2>Po przeliczeniu</h2>
+        <ul id="scaled-list" class="scaled"></ul>
+        <div class="actions">
+          <button type="button" id="copy-list">Kopiuj listę</button>
+          <button type="button" id="save-recipe">Zapisz przepis</button>
+        </div>
+        <p id="recipe-status" class="status" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Zapisane</h2>
+        <p class="muted">Tylko na tym urządzeniu, w tej przeglądarce.</p>
+        <ul id="saved-list" class="saved"></ul>
+        <p id="saved-empty" class="muted">Brak zapisanych przepisów.</p>
+      </div>
+    </section>
+
+    <section id="panel-table" role="tabpanel" aria-labelledby="tab-table" hidden>
+      <div class="card">
+        <div class="field">
+          <label for="table-filter">Filtruj tabelę</label>
+          <input id="table-filter" type="search" placeholder="np. kasza" autocomplete="off">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Gramy w szklance, łyżce i łyżeczce</caption>
+            <thead>
+              <tr>
+                <th scope="col">Składnik</th>
+                <th scope="col">Szklanka</th>
+                <th scope="col">Łyżka</th>
+                <th scope="col">Łyżeczka</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <p id="table-empty" class="muted" hidden>Nic nie pasuje do filtra.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Szklanka = 250 ml, łyżka = 15 ml, łyżeczka = 5 ml, kubek USA = 240 ml. Łyżki płaskie, produkt nabierany luźno. Waga zależy od ubicia — traktuj liczby jako przybliżenie kuchenne.</p>
+      <p>Bez zewnętrznego API. Działa offline. Zapisane przepisy nie opuszczają przeglądarki.</p>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
